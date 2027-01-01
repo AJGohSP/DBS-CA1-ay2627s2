@@ -4,6 +4,7 @@ const path = require("path");
 
 const authRoutes = require("./routes/auth");
 const productRoutes = require("./routes/products");
+const reviewRoutes = require("./routes/reviews");
 const adminRoutes = require("./routes/admin");
 
 const { errorHandler } = require("./middleware/error");
@@ -23,6 +24,7 @@ app.use(express.static(path.join(__dirname, "public")));
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/product", productRoutes);
+app.use("/api/review", reviewRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api", errorHandler);
 

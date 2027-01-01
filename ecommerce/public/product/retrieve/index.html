@@ -17,7 +17,6 @@
     <div class="nav-links">
       <span class="nav-welcome">Welcome, <strong id="navUsername">User</strong></span>
       <a href="/review/retrieve/all" class="nav-link">My Reviews</a>
-      <a href="/review/create" class="nav-link">Write a Review</a>
       <button class="btn-logout" onclick="logout()">Logout</button>
     </div>
   </nav>
@@ -62,11 +61,11 @@
 
     <!-- Stats Bar -->
     <div class="stats-bar">
-      <span id="productCount">Loading products...</span>
+      <span id="productCount" role="status">Loading products...</span>
     </div>
 
     <!-- Message -->
-    <div id="message" class="message hidden"></div>
+    <div id="message" class="message hidden" role="alert"></div>
 
     <!-- Product Grid -->
     <div class="product-grid" id="productGrid">
@@ -85,6 +84,7 @@
     <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
   </footer>
 
+  <script src="/js/common.js"></script>
   <script src="/product/retrieve/script.js"></script>
 </body>
 </html>

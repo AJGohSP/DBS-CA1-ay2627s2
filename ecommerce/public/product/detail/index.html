@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product Details – HydroMax Shop</title>
+  <link rel="stylesheet" href="/product/retrieve/style.css"/>
+  <link rel="stylesheet" href="/product/detail/style.css"/>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-icon">💧</span>
+      <span>HydroMax Shop</span>
+    </div>
+    <div class="nav-links">
+      <span class="nav-welcome">Welcome, <strong id="navUsername">User</strong></span>
+      <a href="/product/retrieve/" class="nav-link">Products</a>
+      <a href="/review/retrieve/all/" class="nav-link">My Reviews</a>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <h1 id="pageTitle">Product details</h1>
+  </div>
+
+  <main class="main-content">
+    <a href="/product/retrieve/" class="back-link">← All products</a>
+    <div id="message" class="message" role="status">Loading product...</div>
+
+    <div id="productContent" class="hidden">
+      <section class="detail-card">
+        <div class="product-image-wrapper detail-image">
+          <div class="product-image-placeholder">🍶</div>
+          <span class="product-type-badge" id="productType"></span>
+        </div>
+        <div class="detail-body">
+          <h2 id="productName"></h2>
+          <p id="productDescription"></p>
+          <dl class="detail-facts">
+            <dt>Country</dt><dd id="productCountry"></dd>
+            <dt>Manufactured on</dt><dd id="productManufacturedOn"></dd>
+          </dl>
+          <div class="product-meta">
+            <span class="product-price" id="productPrice"></span>
+            <span class="product-stock" id="productStock"></span>
+          </div>
+          <a id="writeReview" class="btn-review">Write a review</a>
+        </div>
+      </section>
+
+      <section class="review-section">
+        <h2 id="reviewHeading">Product reviews</h2>
+        <div id="reviewList"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/product/detail/script.js"></script>
+</body>
+</html>

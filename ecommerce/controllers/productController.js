@@ -2,8 +2,22 @@ const productModel = require("../models/productModel");
 const { resolveDatabaseError } = require("../utils/databaseError");
 
 const getAllProducts = async (req, res) => {
+  const { search = "", productType = "", sort = "default" } = req.query;
+
+  if (
+    typeof search !== "string" ||
+    typeof productType !== "string" ||
+    typeof sort !== "string" ||
+    !["default", "price-asc", "price-desc", "name-asc"].includes(sort)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid catalogue filters."
+    });
+  }
+
   try {
-    const products = await productModel.getAllProducts();
+    const products = await productModel.getAllProducts(search, productType, sort);
     res.json({ success: true, products });
   } catch (err) {
     const { status, body } = resolveDatabaseError(err);

@@ -1,131 +1,94 @@
-let allProducts = [];
+let latestRequest = 0;
+let filterTimer;
 
 document.addEventListener("DOMContentLoaded", () => {
-  const username = localStorage.getItem("username") || "User";
-  document.getElementById("navUsername").textContent = username;
-
-  const token = localStorage.getItem("token");
-  if (!token) {
-    window.location.href = "/auth/login";
-    return;
+  if (initSession()) {
+    loadProducts(++latestRequest);
   }
-  loadProducts();
 });
 
-// =============================================================
-// TODO: Implement this function to create a comment
-// This function should:
-// 1. Read the review ID and comment text from the form
-// 2. Send a POST request to /api/comment/create
-// 3. Display a success or error message
-// =============================================================
-function createComment(reviewId) {
-  // TODO: Students to implement this function
-}
+async function loadProducts(requestId) {
+  const grid = document.getElementById("productGrid");
+  const count = document.getElementById("productCount");
+  const message = document.getElementById("message");
 
-// =============================================================
-// TODO: Implement this function to delete a comment
-// This function should:
-// 1. Read the comment ID from the form
-// 2. Send a DELETE request to /api/comment/delete
-// 3. Display a success or error message
-// =============================================================
-function deleteComment(commentId) {
-  // TODO: Students to implement this function
-}
+  const params = new URLSearchParams({
+    search: document.getElementById("searchInput").value,
+    productType: document.getElementById("categoryFilter").value,
+    sort: document.getElementById("sortFilter").value
+  });
 
-async function loadProducts() {
-  const token = localStorage.getItem("token");
+  grid.replaceChildren();
+  count.textContent = "Loading products...";
+  message.className = "message hidden";
+
   try {
-    const res = await fetch("/api/product/retrieve/all", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const data = await res.json();
-    if (data.success) {
-      allProducts = data.products;
-      renderProducts(allProducts);
-    } else {
-      showError(data.message);
+    const data = await requestApi(`/api/product/retrieve/all?${params}`);
+
+    if (requestId === latestRequest) {
+      renderProducts(data.products);
     }
   } catch (err) {
-    showError("Failed to load products. Please try again.");
+    if (requestId === latestRequest) {
+      count.textContent = "Unable to load products.";
+      message.textContent = err.message;
+      message.className = "message error";
+    }
   }
 }
 
 function renderProducts(products) {
   const grid = document.getElementById("productGrid");
-  const countEl = document.getElementById("productCount");
+  const count = document.getElementById("productCount");
 
-  countEl.textContent = `Showing ${products.length} product${products.length !== 1 ? "s" : ""}`;
+  grid.replaceChildren();
+  count.textContent = `Showing ${products.length} product${products.length !== 1 ? "s" : ""}`;
 
   if (products.length === 0) {
-    grid.innerHTML = `
-      <div class="no-results">
-        <div class="no-results-icon">🔍</div>
-        <h3>No products found</h3>
-        <p>Try adjusting your search or filter.</p>
-      </div>`;
+    const empty = createElement("div", "no-results");
+    empty.append(
+      createElement("h3", "", "No products found"),
+      createElement("p", "", "Try adjusting your search or filter.")
+    );
+    grid.append(empty);
     return;
   }
 
-  grid.innerHTML = products.map((p) => {
-    const stockClass = p.stockQuantity === 0 ? "out" : p.stockQuantity < 20 ? "low" : "";
-    const stockLabel = p.stockQuantity === 0 ? "Out of Stock" : `${p.stockQuantity} in stock`;
-    return `
-      <div class="product-card">
-        <div class="product-image-wrapper">
-          <div class="product-image-placeholder">🍶</div>
-          <span class="product-type-badge">${p.productType || "Bottle"}</span>
-        </div>
-        <div class="product-body">
-          <div class="product-name">${p.name}</div>
-          <div class="product-description">${p.description || "No description available."}</div>
-          <div class="product-country">🌏 Made in ${p.country || "N/A"}</div>
-          <div class="product-meta">
-            <span class="product-price">S$${parseFloat(p.unitPrice).toFixed(2)}</span>
-            <span class="product-stock ${stockClass}">${stockLabel}</span>
-          </div>
-          <button class="btn-review" onclick="goToReview(${p.id}, '${encodeURIComponent(p.name)}')">
-            ✍️ Write a Review
-          </button>
-        </div>
-      </div>`;
-  }).join("");
+  for (const product of products) {
+    const card = createElement("article", "product-card");
+    const image = createElement("div", "product-image-wrapper");
+
+    image.append(
+      createElement("div", "product-image-placeholder", "🍶"),
+      createElement("span", "product-type-badge", product.productType || "Bottle")
+    );
+
+    const body = createElement("div", "product-body");
+    const meta = createElement("div", "product-meta");
+    meta.append(
+      createElement("span", "product-price", productPrice(product)),
+      createElement("span", `product-stock ${product.stockStatus}`, productStock(product))
+    );
+
+    const details = createElement("a", "btn-review", "View product & reviews");
+    details.href = `/product/retrieve/${encodeURIComponent(product.id)}/`;
+
+    body.append(
+      createElement("h2", "product-name", product.name || "Unnamed product"),
+      createElement("p", "product-description", product.description || "No description available."),
+      createElement("p", "product-country", `Made in ${product.country || "N/A"}`),
+      meta,
+      details
+    );
+
+    card.append(image, body);
+    grid.append(card);
+  }
 }
 
 function filterProducts() {
-  const search = document.getElementById("searchInput").value.toLowerCase();
-  const category = document.getElementById("categoryFilter").value;
-  const sort = document.getElementById("sortFilter").value;
+  const requestId = ++latestRequest;
 
-  let filtered = allProducts.filter((p) => {
-    const matchSearch =
-      p.name.toLowerCase().includes(search) ||
-      (p.description && p.description.toLowerCase().includes(search));
-    const matchCategory = !category || p.productType === category;
-    return matchSearch && matchCategory;
-  });
-
-  if (sort === "price-asc") filtered.sort((a, b) => a.unitPrice - b.unitPrice);
-  else if (sort === "price-desc") filtered.sort((a, b) => b.unitPrice - a.unitPrice);
-  else if (sort === "name-asc") filtered.sort((a, b) => a.name.localeCompare(b.name));
-
-  renderProducts(filtered);
-}
-
-function goToReview(productId, productName) {
-  localStorage.setItem("selectedProductId", productId);
-  localStorage.setItem("selectedProductName", decodeURIComponent(productName));
-  window.location.href = "/review/create";
-}
-
-function logout() {
-  localStorage.clear();
-  window.location.href = "/auth/login";
-}
-
-function showError(msg) {
-  const el = document.getElementById("message");
-  el.textContent = msg;
-  el.className = "message error";
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => loadProducts(requestId), 200);
 }

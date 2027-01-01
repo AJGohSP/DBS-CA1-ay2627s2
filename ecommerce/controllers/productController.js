@@ -36,7 +36,7 @@ const getProductById = async (req, res) => {
   }
 
   try {
-    const data = await productModel.getProductWithReviews(id);
+    const data = await productModel.getProductWithReviews(req.user.id, id);
 
     if (!data.product) {
       return res.status(404).json({

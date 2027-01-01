@@ -1,4 +1,5 @@
 const { query } = require("../config/database");
+const { commentArray } = require("./commentModel");
 
 const productFields = `
   p.id,
@@ -56,24 +57,44 @@ const getProductById = async (id) => {
   return result.rows[0];
 };
 
-const getProductWithReviews = async (id) => {
+const getProductWithReviews = async (actorId, id) => {
   const product = await getProductById(id);
 
   if (!product) {
-    return { product, reviews: [] };
+    return { product, reviews: [], ownReviewId: null };
   }
 
-  const reviews = await query(
-    `SELECT r.id, r.rating, r.review_text, r.created_at, r.updated_at,
-            m.username AS member_username
-     FROM public.review AS r
-     JOIN public.member AS m ON r.member_id = m.id
-     WHERE r.product_id = $1::INTEGER
-     ORDER BY r.updated_at DESC, r.id DESC`,
-    [id]
+  const result = await query(
+    `WITH reviews_with_threads AS (
+       SELECT
+         r.id,
+         r.rating,
+         r.review_text,
+         r.created_at,
+         r.updated_at,
+         m.username AS member_username,
+         r.member_id = $1::INTEGER AS can_manage_review,
+         r.member_id <> $1::INTEGER AS can_create_top_level_comment,
+         thread.comments
+       FROM public.review AS r
+       JOIN public.member AS m ON r.member_id = m.id
+       CROSS JOIN LATERAL (
+         SELECT ${commentArray} AS comments
+         FROM public.get_comments($1::INTEGER, r.id) AS c
+       ) AS thread
+       WHERE r.product_id = $2::INTEGER
+     )
+     SELECT
+       COALESCE(
+         JSONB_AGG(TO_JSONB(r) ORDER BY r.updated_at DESC, r.id DESC),
+         '[]'::JSONB
+       ) AS reviews,
+       MAX(r.id) FILTER (WHERE r.can_manage_review) AS own_review_id
+     FROM reviews_with_threads AS r`,
+    [actorId, id]
   );
 
-  return { product, reviews: reviews.rows };
+  return { product, ...result.rows[0] };
 };
 
 module.exports = { getAllProducts, getProductById, getProductWithReviews };

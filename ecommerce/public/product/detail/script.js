@@ -56,12 +56,12 @@ function renderReviews(reviews) {
 
     meta.append(
       createElement("strong", "", review.memberUsername || "Member"),
-      createElement("span", "review-rating", `${review.rating}/5`)
+      createRatingStars(review.rating)
     );
 
     card.append(
       meta,
-      createElement("p", "review-date", `Updated ${new Date(review.updatedAt).toLocaleString()}`),
+      createElement("p", "review-date", `Last updated: ${new Date(review.updatedAt).toLocaleString()}`),
       createElement("p", "review-text", review.reviewText)
     );
     list.append(card);

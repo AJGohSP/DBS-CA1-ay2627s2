@@ -59,7 +59,7 @@ function renderReviews(reviews) {
     const title = createElement("h2", "");
     title.append(product);
 
-    header.append(title, createElement("span", "review-rating", `${review.rating}/5`));
+    header.append(title, createRatingStars(review.rating));
 
     const actions = createElement("div", "review-actions");
     const update = createElement("a", "btn-review", "Update");
@@ -71,7 +71,7 @@ function renderReviews(reviews) {
 
     card.append(
       header,
-      createElement("p", "review-date", `Updated ${new Date(review.updatedAt).toLocaleString()}`),
+      createElement("p", "review-date", `Review #${review.id} · Last updated: ${new Date(review.updatedAt).toLocaleString()}`),
       createElement("p", "review-text", review.reviewText),
       actions
     );

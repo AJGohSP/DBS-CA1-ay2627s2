@@ -8,20 +8,11 @@
   <link rel="stylesheet" href="/review/style.css"/>
 </head>
 <body>
-  <nav class="navbar">
-    <div class="nav-brand">
-      <span class="nav-icon">💧</span>
-      <span>HydroMax Shop</span>
-    </div>
-    <div class="nav-links">
-      <span class="nav-welcome">Welcome, <strong id="navUsername">User</strong></span>
-      <a href="/product/retrieve/" class="nav-link">Products</a>
-      <a href="/review/retrieve/all/" class="nav-link">My Reviews</a>
-      <button class="btn-logout" onclick="logout()">Logout</button>
-    </div>
-  </nav>
+  <nav class="navbar" data-section="reviews" aria-label="Main navigation"></nav>
   <div class="page-header">
-    <h1>Update review</h1>
+    <div class="page-header-inner">
+      <h1>Update review</h1>
+    </div>
   </div>
 
   <main class="main-content review-main">
@@ -31,15 +22,10 @@
     <section id="reviewContent" class="review-panel hidden">
       <h2>Review for <a id="productLink" class="product-link"></a></h2>
       <form id="reviewForm" class="review-form">
-        <label for="rating">Rating</label>
-        <select id="rating" name="rating" required>
-          <option value="">Select a rating</option>
-          <option value="5">5 — Excellent</option>
-          <option value="4">4 — Good</option>
-          <option value="3">3 — Average</option>
-          <option value="2">2 — Poor</option>
-          <option value="1">1 — Very poor</option>
-        </select>
+        <fieldset class="rating-field">
+          <legend>Rating</legend>
+          <div id="rating" class="rating-options"></div>
+        </fieldset>
         <label for="reviewText">Review</label>
         <textarea id="reviewText" name="reviewText" rows="6" placeholder="Share your experience with this product" required></textarea>
         <div class="review-actions">

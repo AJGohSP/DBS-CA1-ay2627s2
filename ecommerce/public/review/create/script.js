@@ -12,6 +12,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("backLink").textContent = "← Product details";
     document.getElementById("cancelLink").href = productUrl(product.id);
 
+    renderRatingInput();
+
     const form = document.getElementById("reviewForm");
 
     form.addEventListener("submit", async (event) => {

@@ -30,6 +30,7 @@ body {
   color: #fff;
   font-size: 1.1rem;
   font-weight: 700;
+  text-decoration: none;
 }
 
 .nav-icon { font-size: 1.4rem; }
@@ -43,6 +44,7 @@ body {
 .nav-welcome {
   color: rgba(255,255,255,0.85);
   font-size: 0.88rem;
+  overflow-wrap: anywhere;
 }
 
 .nav-link {
@@ -54,7 +56,8 @@ body {
   transition: background 0.2s;
 }
 
-.nav-link:hover { background: rgba(255,255,255,0.15); }
+.nav-link:hover,
+.nav-link[aria-current] { background: rgba(255,255,255,0.15); }
 
 .btn-logout {
   background: rgba(255,255,255,0.15);
@@ -72,20 +75,32 @@ body {
 /* Page Header */
 .page-header {
   background: linear-gradient(135deg, #1b6ca8, #2c7a7b);
-  padding: 36px 32px;
+  padding: 32px 0;
   color: #fff;
 }
 
 .page-header h1 {
   font-size: 1.9rem;
   font-weight: 700;
-  margin-bottom: 6px;
 }
 
-.page-header p {
-  opacity: 0.85;
-  font-size: 0.95rem;
+.page-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
+
+/* Shared read-only star rating */
+.rating-stars {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.rating-filled { color: #a96b00; }
+.rating-empty { color: #777; }
 
 /* Main */
 .main-content {
@@ -330,6 +345,8 @@ a.btn-review {
 @media (max-width: 640px) {
   .navbar { height: auto; min-height: 60px; padding: 12px 16px; flex-wrap: wrap; gap: 12px; }
   .nav-links { flex-wrap: wrap; gap: 8px; }
+  .page-header { padding: 24px 0; }
+  .page-header-inner { padding: 0 16px; }
   .main-content { padding: 20px 16px; }
   .product-grid { grid-template-columns: minmax(0, 1fr); }
   .filter-bar > * { width: 100%; }

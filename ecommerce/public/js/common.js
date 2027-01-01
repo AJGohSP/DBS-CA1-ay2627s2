@@ -9,13 +9,40 @@ function initSession() {
     return false;
   }
 
-  const username = document.getElementById("navUsername");
-
-  if (username) {
-    username.textContent = localStorage.getItem("username") || "User";
-  }
+  renderCustomerNav();
 
   return true;
+}
+
+function renderCustomerNav() {
+  const navbar = document.querySelector(".navbar");
+
+  if (!navbar) {
+    return;
+  }
+
+  navbar.innerHTML = `
+    <a class="nav-brand" href="/product/retrieve/">
+      <span class="nav-icon" aria-hidden="true">💧</span>
+      <span>HydroMax Shop</span>
+    </a>
+    <div class="nav-links">
+      <span class="nav-welcome">Welcome, <strong id="navUsername"></strong></span>
+      <a href="/product/retrieve/" class="nav-link" data-section="products">Products</a>
+      <a href="/review/retrieve/all/" class="nav-link" data-section="reviews">My Reviews</a>
+      <button class="btn-logout" type="button">Logout</button>
+    </div>
+  `;
+
+  navbar.querySelector("#navUsername").textContent = localStorage.getItem("username") || "User";
+
+  for (const link of navbar.querySelectorAll(".nav-link")) {
+    if (link.dataset.section === navbar.dataset.section) {
+      link.setAttribute("aria-current", "location");
+    }
+  }
+
+  navbar.querySelector(".btn-logout").addEventListener("click", logout);
 }
 
 async function requestApi(path, options = {}) {
@@ -78,4 +105,17 @@ function productStock(product) {
   }
 
   return `${product.stockQuantity} in stock`;
+}
+
+function createRatingStars(rating) {
+  const stars = createElement("span", "rating-stars");
+  stars.setAttribute("role", "img");
+  stars.setAttribute("aria-label", `${rating} out of 5 stars`);
+
+  for (let value = 1; value <= 5; value++) {
+    const filled = value <= rating;
+    stars.append(createElement("span", filled ? "rating-filled" : "rating-empty", filled ? "★" : "☆"));
+  }
+
+  return stars;
 }

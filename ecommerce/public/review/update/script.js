@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const { review } = await requestApi(path);
 
     setReviewProduct(review.productId, review.productName);
-    document.getElementById("rating").value = review.rating;
+    renderRatingInput(review.rating);
     document.getElementById("reviewText").value = review.reviewText;
 
     const form = document.getElementById("reviewForm");

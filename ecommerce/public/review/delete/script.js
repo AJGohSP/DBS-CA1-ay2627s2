@@ -9,8 +9,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const { review } = await requestApi(path);
 
     setReviewProduct(review.productId, review.productName);
-    document.getElementById("reviewRating").textContent = `${review.rating}/5`;
-    document.getElementById("reviewDate").textContent = `Updated ${new Date(review.updatedAt).toLocaleString()}`;
+    document.getElementById("reviewRating").replaceChildren(createRatingStars(review.rating));
+    document.getElementById("reviewDate").textContent = `Last updated: ${new Date(review.updatedAt).toLocaleString()}`;
     document.getElementById("reviewText").textContent = review.reviewText;
 
     const button = document.getElementById("deleteButton");

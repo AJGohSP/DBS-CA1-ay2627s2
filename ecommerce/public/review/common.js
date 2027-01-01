@@ -30,9 +30,31 @@ function setReviewProduct(productId, productName) {
   link.textContent = productName || "Unnamed product";
 }
 
+function renderRatingInput(rating = "") {
+  const options = document.getElementById("rating");
+  options.replaceChildren();
+
+  for (let value = 1; value <= 5; value++) {
+    const choice = createElement("label", "rating-choice");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "rating";
+    input.value = String(value);
+    input.required = true;
+    input.checked = input.value === String(rating);
+    input.setAttribute("aria-label", `${value} out of 5 stars`);
+
+    const star = createElement("span", "rating-option-star");
+    star.setAttribute("aria-hidden", "true");
+
+    choice.append(input, star);
+    options.append(choice);
+  }
+}
+
 function getReviewFormValues() {
   return {
-    rating: document.getElementById("rating").value,
+    rating: document.getElementById("reviewForm").elements.rating.value,
     reviewText: document.getElementById("reviewText").value
   };
 }

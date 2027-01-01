@@ -1,10 +1,43 @@
-// TODO: Implement the code for the review update functionality
-document.addEventListener("DOMContentLoaded", () => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-        window.location.href = "/auth/login";
+document.addEventListener("DOMContentLoaded", async () => {
+  if (!initSession()) {
+    return;
+  }
+
+  try {
+    const reviewId = getResourceId("reviewId");
+    const path = `/api/review/${reviewId}`;
+    const { review } = await requestApi(path);
+
+    setReviewProduct(review.productId, review.productName);
+    document.getElementById("rating").value = review.rating;
+    document.getElementById("reviewText").value = review.reviewText;
+
+    const form = document.getElementById("reviewForm");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const button = document.getElementById("submitButton");
+
+      if (button.disabled) {
         return;
-    }
-    const username = localStorage.getItem("username") || "User";
-    document.getElementById("navUsername").textContent = username;
+      }
+
+      button.disabled = true;
+      hideReviewMessage();
+
+      try {
+        await reviewMutation(path, "PUT", getReviewFormValues());
+        returnToReviews("updated");
+      } catch (err) {
+        showReviewMessage(err.message);
+        button.disabled = false;
+      }
+    });
+
+    hideReviewMessage();
+    document.getElementById("reviewContent").classList.remove("hidden");
+  } catch (err) {
+    showReviewMessage(err.message);
+  }
 });

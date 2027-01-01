@@ -1,10 +1,40 @@
-// TODO: Implement the code to delete a review and its associated comments
-document.addEventListener("DOMContentLoaded", () => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-        window.location.href = "/auth/login";
+document.addEventListener("DOMContentLoaded", async () => {
+  if (!initSession()) {
+    return;
+  }
+
+  try {
+    const reviewId = getResourceId("reviewId");
+    const path = `/api/review/${reviewId}`;
+    const { review } = await requestApi(path);
+
+    setReviewProduct(review.productId, review.productName);
+    document.getElementById("reviewRating").textContent = `${review.rating}/5`;
+    document.getElementById("reviewDate").textContent = `Updated ${new Date(review.updatedAt).toLocaleString()}`;
+    document.getElementById("reviewText").textContent = review.reviewText;
+
+    const button = document.getElementById("deleteButton");
+
+    button.addEventListener("click", async () => {
+      if (button.disabled) {
         return;
-    }
-    const username = localStorage.getItem("username") || "User";
-    document.getElementById("navUsername").textContent = username;
+      }
+
+      button.disabled = true;
+      hideReviewMessage();
+
+      try {
+        await reviewMutation(path, "DELETE");
+        returnToReviews("deleted");
+      } catch (err) {
+        showReviewMessage(err.message);
+        button.disabled = false;
+      }
+    });
+
+    hideReviewMessage();
+    document.getElementById("reviewContent").classList.remove("hidden");
+  } catch (err) {
+    showReviewMessage(err.message);
+  }
 });

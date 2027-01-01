@@ -1,18 +1,28 @@
 const jwt = require("jsonwebtoken");
 
 const verifyToken = (req, res, next) => {
-  const authHeader = req.headers["authorization"];
-  const token = authHeader && authHeader.split(" ")[1];
-  if (!token) {
-    return res.status(401).json({ success: false, message: "Access denied. No token provided." });
+  const authHeader = req.headers.authorization;
+  const match = /^Bearer ([^\s]+)$/i.exec(authHeader || "");
+
+  if (!match) {
+    return res.status(401).json({ success: false, message: "Access denied. Valid token required." });
   }
+
+  let decoded;
+
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
-    next();
+    decoded = jwt.verify(match[1], process.env.JWT_SECRET, { algorithms: ["HS256"] });
   } catch (err) {
-    return res.status(403).json({ success: false, message: "Invalid or expired token." });
+    return res.status(401).json({ success: false, message: "Invalid or expired token." });
   }
+
+  if (!Number.isInteger(decoded?.id) || decoded.id <= 0) {
+    return res.status(401).json({ success: false, message: "Invalid member identity." });
+  }
+
+  req.user = decoded;
+
+  next();
 };
 
 const verifyAdmin = (req, res, next) => {

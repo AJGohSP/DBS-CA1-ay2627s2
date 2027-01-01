@@ -6,7 +6,15 @@ const authRoutes = require("./routes/auth");
 const productRoutes = require("./routes/products");
 const adminRoutes = require("./routes/admin");
 
+const { errorHandler } = require("./middleware/error");
+
 const app = express();
+
+// Prevent API responses containing user-specific data or permissions from being cached.
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -16,7 +24,7 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use("/api/auth", authRoutes);
 app.use("/api/product", productRoutes);
 app.use("/api/admin", adminRoutes);
-
+app.use("/api", errorHandler);
 
 // Serve HTML pages
 app.get("/", (req, res) => {

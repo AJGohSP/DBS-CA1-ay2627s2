@@ -232,6 +232,80 @@ BEGIN
         THEN RAISE NOTICE 'PASS: Missing review rejected';
     END;
 
+    -- Test purchases that have not been completed
+    BEGIN
+        CALL public.create_review(4, 4, 5, 'Packing order', result_id);
+
+        RAISE EXCEPTION 'FAIL: Packing order accepted';
+    EXCEPTION
+        WHEN SQLSTATE 'P1005'
+        THEN RAISE NOTICE 'PASS: Packing order rejected';
+    END;
+
+    BEGIN
+        CALL public.create_review(6, 9, 5, 'Cancelled order', result_id);
+
+        RAISE EXCEPTION 'FAIL: Cancelled order accepted';
+    EXCEPTION
+        WHEN SQLSTATE 'P1005'
+        THEN RAISE NOTICE 'PASS: Cancelled order rejected';
+    END;
+
+    -- Test invalid purchase quantities
+    DECLARE
+        invalid_quantity NUMERIC;
+    BEGIN
+        FOR invalid_quantity IN
+            SELECT UNNEST(ARRAY[
+                0::NUMERIC,
+                -1::NUMERIC,
+                'NaN'::NUMERIC,
+                'Infinity'::NUMERIC,
+                '-Infinity'::NUMERIC
+            ])
+        LOOP
+            UPDATE public.sale_order_item
+            SET quantity = invalid_quantity
+            WHERE id IN (1, 27);
+
+            BEGIN
+                CALL public.create_review(
+                    2, 1, 5, 'Invalid quantity', result_id
+                );
+
+                RAISE EXCEPTION 'FAIL: Invalid quantity % accepted', invalid_quantity;
+            EXCEPTION
+                WHEN SQLSTATE 'P1005'
+                THEN RAISE NOTICE 'PASS: Invalid quantity % rejected', invalid_quantity;
+            END;
+        END LOOP;
+    END;
+
+    -- One valid purchase is sufficient, regardless of price
+    UPDATE public.sale_order_item
+    SET quantity = 0.5
+    WHERE id = 1;
+
+    UPDATE public.product
+    SET unit_price = -1
+    WHERE id = 1;
+
+    CALL public.create_review(
+        2, 1, 5, 'Valid fractional purchase', result_id
+    );
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.review
+        WHERE id = result_id
+            AND member_id = 2
+            AND product_id = 1
+    )
+    THEN RAISE EXCEPTION 'FAIL: Valid fractional purchase';
+    END IF;
+
+    RAISE NOTICE 'PASS: Fractional purchase despite invalid quantity and price';
+
     RAISE NOTICE 'All review tests passed';
 END;
 $$;

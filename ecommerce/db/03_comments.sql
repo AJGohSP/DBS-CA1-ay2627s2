@@ -177,8 +177,6 @@ BEGIN
 END;
 $$;
 
-COMMIT;
-
 CREATE OR REPLACE FUNCTION public.get_comments(
     p_actor_id INTEGER,
     p_review_id INTEGER
@@ -273,3 +271,5 @@ BEGIN
     ORDER BY t.traversal_path;
 END;
 $$;
+
+COMMIT;

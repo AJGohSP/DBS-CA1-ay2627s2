@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 function renderProduct(product, ownReviewId) {
   document.getElementById("productName").textContent = product.name || "Unnamed product";
-  document.getElementById("productType").textContent = product.productType || "Bottle";
+  document.getElementById("productType").textContent = product.productType || "Unknown type";
   document.getElementById("productDescription").textContent = product.description || "No description available.";
   document.getElementById("productCountry").textContent = product.country || "N/A";
   document.getElementById("productManufacturedOn").textContent = product.manufacturedOn || "N/A";

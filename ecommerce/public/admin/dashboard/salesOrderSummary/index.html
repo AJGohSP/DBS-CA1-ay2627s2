@@ -4,225 +4,207 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Admin Dashboard – HydroMax Shop</title>
-  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="/admin/dashboard/salesOrderSummary/style.css"/>
 </head>
 <body>
-
-  <!-- Navbar -->
-  <nav class="navbar">
+  <nav class="navbar" aria-label="Main navigation">
     <div class="nav-brand">
-      <span class="nav-icon">💧</span>
+      <span class="nav-icon" aria-hidden="true">💧</span>
       <span>HydroMax Shop</span>
     </div>
     <div class="nav-links">
-      <span class="nav-welcome">Admin: <strong id="navUsername">Admin</strong></span>
-      <button class="btn-logout" onclick="logout()">Logout</button>
+      <span class="nav-welcome">Admin: <strong id="navUsername"></strong></span>
+      <button id="logoutButton" class="btn-logout" type="button">Logout</button>
     </div>
   </nav>
 
-  <!-- Page Layout -->
-  <div class="dashboard-layout">
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <span class="sidebar-icon">🏠</span>
-        <span>Dashboard Menu</span>
-      </div>
+  <aside class="sidebar">
+    <nav aria-label="Dashboard menu">
+      <div class="sidebar-header">Dashboard Menu</div>
       <ul class="sidebar-menu">
-        <li class="sidebar-item active">
-          <span class="sidebar-item-icon">📊</span>
-          <span>Sales Order Summary</span>
+        <li>
+          <a href="/admin/dashboard/salesOrderSummary/" class="sidebar-item active" aria-current="page">
+            <span class="sidebar-item-icon" aria-hidden="true">📊</span>
+            <span>Sales Order Summary</span>
+          </a>
         </li>
-        <li class="sidebar-item">
-          <span class="sidebar-item-icon">📦</span>
+        <li class="sidebar-item" aria-disabled="true">
+          <span class="sidebar-item-icon" aria-hidden="true">📦</span>
           <span>Products</span>
         </li>
-        <li class="sidebar-item">
-          <span class="sidebar-item-icon">👥</span>
+        <li class="sidebar-item" aria-disabled="true">
+          <span class="sidebar-item-icon" aria-hidden="true">👥</span>
           <span>Members</span>
         </li>
-        <li class="sidebar-item">
-          <span class="sidebar-item-icon">🛒</span>
+        <li class="sidebar-item" aria-disabled="true">
+          <span class="sidebar-item-icon" aria-hidden="true">🛒</span>
           <span>Orders</span>
         </li>
       </ul>
-    </aside>
+    </nav>
+  </aside>
 
-    <!-- Main Dashboard Content -->
-    <main class="dashboard-main">
+  <main class="dashboard-main">
+    <div class="page-title-bar">
+      <h1 class="page-title">Sales Order Summary</h1>
+    </div>
 
-      <!-- Page Title -->
-      <div class="page-title-bar">
-        <div>
-          <h1 class="page-title">Sales Order Summary</h1>
-          <p class="page-subtitle">Product sales from completed orders, across all dates</p>
+    <form id="filterForm" class="filter-panel">
+      <div class="filter-panel-header">
+        <h2 class="filter-panel-title">Filter &amp; Sort</h2>
+        <button id="resetFilters" class="btn-reset" type="button">Reset filters</button>
+      </div>
+
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label class="filter-label" for="startDate">Start date (inclusive)</label>
+          <input type="date" id="startDate" name="startDate" class="filter-input"/>
         </div>
-        <div class="title-actions">
-          <button class="btn-export" disabled title="CSV export is not available in this preliminary version">⬇ Export CSV</button>
+
+        <div class="filter-group">
+          <label class="filter-label" for="endDate">End date (inclusive)</label>
+          <input type="date" id="endDate" name="endDate" class="filter-input"/>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="status">Order status</label>
+          <select id="status" name="status" class="filter-input">
+            <option value="COMPLETED" selected>Completed</option>
+            <option value="PACKING">Packing</option>
+            <option value="CANCELLED">Cancelled</option>
+            <option value="UNKNOWN">Unknown</option>
+            <option value="ALL">All statuses</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="productType">Product type</label>
+          <select id="productType" name="productType" class="filter-input">
+            <option value="">All product types</option>
+            <option value="Classic Bottle">Classic Bottle</option>
+            <option value="Insulated Bottle">Insulated Bottle</option>
+            <option value="Sports Bottle">Sports Bottle</option>
+            <option value="Tumbler">Tumbler</option>
+            <option value="Kids Bottle">Kids Bottle</option>
+            <option value="Infuser Bottle">Infuser Bottle</option>
+            <option value="Flask">Flask</option>
+            <option value="Travel Bottle">Travel Bottle</option>
+            <option value="Filtered Bottle">Filtered Bottle</option>
+            <option value="Corporate Gift">Corporate Gift</option>
+            <option value="Premium Bottle">Premium Bottle</option>
+            <option value="Tea Bottle">Tea Bottle</option>
+            <option value="Eco Bottle">Eco Bottle</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="gender">Gender</label>
+          <select id="gender" name="gender" class="filter-input">
+            <option value="">All genders</option>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+            <option value="UNKNOWN">Unknown</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="ageGroup">Age at order date</label>
+          <select id="ageGroup" name="ageGroup" class="filter-input">
+            <option value="">All age groups</option>
+            <option value="0-17">0–17</option>
+            <option value="18-24">18–24</option>
+            <option value="25-34">25–34</option>
+            <option value="35-44">35–44</option>
+            <option value="45-54">45–54</option>
+            <option value="55-64">55–64</option>
+            <option value="65+">65+</option>
+            <option value="UNKNOWN">Unknown</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="groupBy">Group by</label>
+          <select id="groupBy" name="groupBy" class="filter-input">
+            <option value="product" selected>Product</option>
+            <option value="product_type">Product type</option>
+            <option value="member">Member</option>
+            <option value="gender">Gender</option>
+            <option value="age_group">Age group</option>
+            <option value="month">Month</option>
+            <option value="year">Year</option>
+            <option value="status">Order status</option>
+            <option value="items">Individual items</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="sortBy">Sort by</label>
+          <select id="sortBy" name="sortBy" class="filter-input">
+            <option value="value" selected>Estimated value</option>
+            <option value="quantity">Quantity</option>
+            <option value="latest">Latest order date</option>
+            <option value="orders" data-group-only>Order count</option>
+            <option value="members" data-group-only>Member count</option>
+            <option value="average" data-group-only>Average value per order</option>
+            <option value="label" data-group-only>Group label</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="sortDirection">Sort direction</label>
+          <select id="sortDirection" name="sortDirection" class="filter-input">
+            <option value="desc" selected>Descending</option>
+            <option value="asc">Ascending</option>
+          </select>
         </div>
       </div>
 
-      <!-- Summary Stat Cards -->
-      <p class="feature-note">Summary statistics are unavailable in the current product-level report.</p>
-      <div class="stat-cards" aria-label="Summary statistics unavailable">
-        <div class="stat-card">
-          <div class="stat-icon" style="background:#e8f4fd;">📋</div>
-          <div class="stat-info">
-            <div class="stat-value" id="statTotalOrders">Unavailable</div>
-            <div class="stat-label">Total Orders</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:#d4edda;">💰</div>
-          <div class="stat-info">
-            <div class="stat-value" id="statTotalRevenue">Unavailable</div>
-            <div class="stat-label">Total Revenue</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:#fff3cd;">👤</div>
-          <div class="stat-info">
-            <div class="stat-value" id="statTotalCustomers">Unavailable</div>
-            <div class="stat-label">Customers</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:#f8d7da;">📈</div>
-          <div class="stat-info">
-            <div class="stat-value" id="statAvgOrder">Unavailable</div>
-            <div class="stat-label">Avg Order Value</div>
-          </div>
-        </div>
+      <div class="filter-actions">
+        <p id="filterStatus" class="filter-status hidden" role="status">Filters changed. Results and CSV still reflect the last applied filters.</p>
+        <button class="btn-search" type="submit">Apply filters</button>
+      </div>
+    </form>
+
+    <div id="message" class="message" role="status">Loading sales summary...</div>
+
+    <section id="results" class="hidden" aria-label="Applied results">
+      <div id="statCards" class="stat-cards"></div>
+      <div class="summary-note">
+        <p>Values use current product prices, not historical revenue. Order and member counts are distinct within matching items;
+          the average is selected value per matching order. Currency is rounded for display; CSV retains exact values.</p>
+        <p id="emptyOrderNote" class="hidden"></p>
       </div>
 
-      <!-- Filter Panel -->
-      <div class="filter-panel">
-        <div class="filter-panel-header">
-          <h2 class="filter-panel-title">
-            <span>🔍</span> Filter &amp; Sort
-          </h2>
-          <button class="btn-reset" disabled>↺ Reset Filters</button>
-        </div>
+      <section id="dataQuality" class="quality-panel hidden" aria-labelledby="qualityHeading">
+        <h2 id="qualityHeading">Data issues</h2>
+        <ul id="qualityList"></ul>
+      </section>
 
-        <p class="feature-note" id="filterNote">Filtering and sorting are unavailable in this preliminary version. All completed sales are shown.</p>
-        <fieldset class="filter-grid" disabled aria-describedby="filterNote">
-
-          <!-- Start Date -->
-          <div class="filter-group">
-            <label class="filter-label">Start Date</label>
-            <input
-              type="date"
-              id="startDate"
-              class="filter-input"
-            />
-          </div>
-
-          <!-- End Date -->
-          <div class="filter-group">
-            <label class="filter-label">End Date</label>
-            <input
-              type="date"
-              id="endDate"
-              class="filter-input"
-            />
-          </div>
-
-          <!-- Product Category -->
-          <div class="filter-group">
-            <label class="filter-label">Product Category</label>
-            <select id="productCategory" class="filter-input">
-              <option value="">All Categories</option>
-              <option value="Classic Bottle">Classic Bottle</option>
-              <option value="Insulated Bottle">Insulated Bottle</option>
-              <option value="Sports Bottle">Sports Bottle</option>
-              <option value="Tumbler">Tumbler</option>
-              <option value="Kids Bottle">Kids Bottle</option>
-              <option value="Infuser Bottle">Infuser Bottle</option>
-              <option value="Flask">Flask</option>
-              <option value="Travel Bottle">Travel Bottle</option>
-              <option value="Filtered Bottle">Filtered Bottle</option>
-              <option value="Corporate Gift">Corporate Gift</option>
-              <option value="Premium Bottle">Premium Bottle</option>
-              <option value="Tea Bottle">Tea Bottle</option>
-              <option value="Eco Bottle">Eco Bottle</option>
-            </select>
-          </div>
-
-          <!-- Sort By -->
-          <div class="filter-group">
-            <label class="filter-label">Sort By</label>
-            <select id="sortBy" class="filter-input">
-              <option value="">Sorting unavailable</option>
-            </select>
-          </div>
-
-          <!-- Gender (bonus filter) -->
-          <div class="filter-group">
-            <label class="filter-label">Gender</label>
-            <select id="genderFilter" class="filter-input">
-              <option value="">All Genders</option>
-              <option value="M">Male</option>
-              <option value="F">Female</option>
-            </select>
-          </div>
-
-          <!-- Status Filter -->
-          <div class="filter-group">
-            <label class="filter-label">Order Status</label>
-            <select id="statusFilter" class="filter-input">
-              <option value="COMPLETED">Completed orders only</option>
-            </select>
-          </div>
-
-        </fieldset>
-
-        <!-- Refresh Button -->
-        <div class="filter-actions">
-          <button class="btn-search" id="refreshSummary" onclick="loadSummary()">Refresh</button>
-        </div>
-      </div>
-
-      <!-- Message -->
-      <div id="message" class="message hidden" role="alert"></div>
-
-      <!-- Results Table -->
-      <div class="table-panel">
+      <section class="table-panel" aria-labelledby="resultHeading">
         <div class="table-panel-header">
-          <h2 class="table-panel-title">📋 Results</h2>
-          <span class="table-count" id="resultCount" role="status">No data loaded</span>
+          <div>
+            <h2 id="resultHeading" class="table-panel-title">Results</h2>
+            <p id="resultCount" class="table-count"></p>
+          </div>
+          <button id="exportButton" class="btn-export" type="button" disabled>Export CSV</button>
         </div>
-
-        <div class="table-wrapper">
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="resultHeading">
           <table class="data-table" id="summaryTable">
-            <thead>
-              <tr>
-                <th scope="col">Product Name</th>
-                <th scope="col">Total Quantity Sold</th>
-                <th scope="col">Total Sales Value (SGD)</th>
-              </tr>
-            </thead>
-            <tbody id="summaryTableBody">
-              <tr>
-                <td colspan="3" class="table-placeholder">
-                  <div class="placeholder-content">
-                    <div class="placeholder-icon">📊</div>
-                    <p>The sales summary will load automatically. JavaScript is required.</p>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
+            <thead><tr id="summaryTableHead"></tr></thead>
+            <tbody id="summaryTableBody"></tbody>
           </table>
         </div>
-      </div>
-
-    </main>
-  </div>
+      </section>
+    </section>
+  </main>
 
   <footer class="footer">
     <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1 · Admin Panel</p>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/admin/dashboard/salesOrderSummary/results.js"></script>
+  <script src="/admin/dashboard/salesOrderSummary/csv.js"></script>
+  <script src="/admin/dashboard/salesOrderSummary/script.js"></script>
 </body>
 </html>

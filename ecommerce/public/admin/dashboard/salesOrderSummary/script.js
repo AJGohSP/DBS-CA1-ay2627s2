@@ -1,108 +1,124 @@
+let latestRequest = 0;
+let appliedResult = null;
+
 document.addEventListener("DOMContentLoaded", () => {
-  if (!localStorage.getItem("token") || Number(localStorage.getItem("role")) !== 1) {
+  if (!localStorage.getItem("token")) {
     logout();
     return;
   }
+
   document.getElementById("navUsername").textContent = localStorage.getItem("username") || "Admin";
-  loadSummary();
+  document.getElementById("logoutButton").addEventListener("click", logout);
+
+  const form = document.getElementById("filterForm");
+
+  form.elements.groupBy.addEventListener("change", () => updateSortOptions(form));
+  form.addEventListener("input", () => updateFilterStatus(form));
+  form.addEventListener("change", () => updateFilterStatus(form));
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    loadSummary(form);
+  });
+
+  document.getElementById("resetFilters").addEventListener("click", () => {
+    form.reset();
+    updateSortOptions(form);
+    loadSummary(form);
+  });
+
+  document.getElementById("exportButton").addEventListener("click", () => {
+    if (appliedResult) {
+      exportCSV(appliedResult);
+    }
+  });
+
+  updateSortOptions(form);
+  loadSummary(form);
 });
 
-async function loadSummary() {
-  const button = document.getElementById("refreshSummary");
-  if (button.disabled) return;
-  const token = localStorage.getItem("token");
-  if (!token) {
-    logout();
-    return;
+function updateSortOptions(form) {
+  const itemsMode = form.elements.groupBy.value === "items";
+  const sort = form.elements.sortBy;
+
+  for (const option of sort.querySelectorAll("[data-group-only]")) {
+    option.disabled = itemsMode;
   }
+
+  if (sort.selectedOptions[0].disabled) {
+    sort.value = "value";
+  }
+}
+
+function getFilterParams(form) {
+  const params = new URLSearchParams();
+
+  // Omit empty optional inputs; the API supplies its agreed defaults.
+  for (const [key, value] of new FormData(form)) {
+    if (value !== "") {
+      params.set(key, value);
+    }
+  }
+
+  return params.toString();
+}
+
+function updateFilterStatus(form) {
+  const changed = appliedResult !== null && getFilterParams(form) !== appliedResult.params;
+  document.getElementById("filterStatus").classList.toggle("hidden", !changed);
+}
+
+async function loadSummary(form) {
+  const requestId = ++latestRequest;
+  const params = getFilterParams(form);
+
+  // Capture the submitted controls, not the controls after the request returns.
+  const groupBy = form.elements.groupBy.value;
+  const groupLabel = form.elements.groupBy.selectedOptions[0].textContent;
+  const resultPanel = document.getElementById("results");
+  const exportButton = document.getElementById("exportButton");
   const message = document.getElementById("message");
-  const table = document.getElementById("summaryTable");
-  button.disabled = true;
-  button.textContent = "Loading...";
-  table.setAttribute("aria-busy", "true");
-  message.textContent = "";
-  message.className = "message hidden";
-  showTableState("Loading completed sales...", "Loading...");
+
+  appliedResult = null;
+  updateFilterStatus(form);
+  exportButton.disabled = true;
+  resultPanel.classList.add("hidden");
+  message.textContent = "Loading sales summary...";
+  message.className = "message";
+
   try {
-    const response = await fetch("/api/admin/dashboard/salesOrderSummary", {
-      headers: { Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(15000),
-    });
-    // Existing middleware uses 401 for missing tokens, 403 for invalid/expired
-    // tokens or non-admins. Require a fresh login in each case.
-    if (response.status === 401 || response.status === 403) {
-      logout();
+    const { summary } = await requestApi(`/api/admin/sales-order-summary?${params}`);
+
+    // Only the newest submitted request may update the dashboard.
+    if (requestId !== latestRequest) {
       return;
     }
-    if (!response.ok) throw new Error("Summary request failed.");
-    const result = await response.json();
-    if (!result.success || !Array.isArray(result.data)) {
-      throw new Error("Invalid summary response.");
+
+    if (!summary || !Array.isArray(summary.rows)) {
+      throw new Error("Invalid sales summary response.");
     }
-    renderTable(result.data);
+
+    const columns = getColumns(groupBy, groupLabel, summary);
+
+    renderSummary(summary);
+    renderTable(summary.rows, columns);
+    document.getElementById("resultHeading").textContent =
+      groupBy === "items" ? "Individual items" : `Results by ${groupLabel.toLowerCase()}`;
+
+    appliedResult = { groupBy, rows: summary.rows, columns, params };
+    updateFilterStatus(form);
+    exportButton.disabled = false;
+    resultPanel.classList.remove("hidden");
+    message.className = "message hidden";
   } catch (err) {
-    // Do not expose server internals or retain stale results after a failed load.
-    showTableState("Sales summary unavailable. Use Refresh to try again.", "Could not load data");
-    message.textContent = "Unable to load the sales summary. Please try again.";
+    if (requestId !== latestRequest) {
+      return;
+    }
+
+    message.textContent = err.message;
     message.className = "message error";
-  } finally {
-    button.disabled = false;
-    button.textContent = "Refresh";
-    table.setAttribute("aria-busy", "false");
+
+    if (err.status === 403) {
+      form.classList.add("hidden");
+    }
   }
-}
-
-function renderTable(rows) {
-  if (rows.length === 0) {
-    showTableState("No completed sales to display.", "0 products");
-    return;
-  }
-  // Build off-screen so a malformed row cannot leave a partial report visible.
-  const fragment = document.createDocumentFragment();
-  rows.forEach((row) => {
-    const tr = document.createElement("tr");
-    const values = [
-      row.productName ?? "Unnamed product",
-      formatNumeric(row.totalQuantitySold, false),
-      formatNumeric(row.totalSalesValue, true),
-    ];
-    values.forEach((value) => {
-      const td = document.createElement("td");
-      td.textContent = value;
-      tr.appendChild(td);
-    });
-    fragment.appendChild(tr);
-  });
-  document.getElementById("summaryTableBody").replaceChildren(fragment);
-  document.getElementById("resultCount").textContent = `${rows.length} product${rows.length === 1 ? "" : "s"}`;
-}
-
-function formatNumeric(value, currency) {
-  // Validate PostgreSQL NUMERIC strings, then format them only for display.
-  if ((typeof value !== "string" && typeof value !== "number") || String(value).trim() === "") {
-    throw new Error("Missing numeric value.");
-  }
-  const number = Number(value);
-  if (!Number.isFinite(number)) throw new Error("Invalid numeric value.");
-  const formatted = new Intl.NumberFormat("en-SG", {
-    minimumFractionDigits: currency ? 2 : 0,
-    maximumFractionDigits: currency ? 2 : 20,
-  }).format(value);
-  return currency ? `S$${formatted}` : formatted;
-}
-
-function showTableState(text, count) {
-  const tr = document.createElement("tr");
-  const td = document.createElement("td");
-  td.colSpan = 3;
-  td.className = "table-placeholder";
-  td.textContent = text;
-  tr.appendChild(td);
-  document.getElementById("summaryTableBody").replaceChildren(tr);
-  document.getElementById("resultCount").textContent = count;
-}
-
-function logout() {
-  localStorage.clear();
-  window.location.href = "/auth/login";
 }

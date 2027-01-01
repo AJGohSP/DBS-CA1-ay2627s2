@@ -52,7 +52,19 @@
     <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
   </footer>
 
+  <dialog id="deleteDialog" class="delete-dialog" aria-labelledby="deleteTitle" aria-describedby="deleteDescription">
+    <form method="dialog">
+      <h2 id="deleteTitle"></h2>
+      <p id="deleteDescription"></p>
+      <div class="comment-actions">
+        <button class="comment-button" value="cancel" autofocus>Cancel</button>
+        <button class="comment-button delete-confirm-button" value="delete" id="confirmDelete">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="/js/common.js"></script>
+  <script src="/product/detail/comments.js"></script>
   <script src="/product/detail/script.js"></script>
 </body>
 </html>

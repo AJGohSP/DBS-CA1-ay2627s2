@@ -62,12 +62,14 @@ function renderReviews(reviews) {
     header.append(title, createRatingStars(review.rating));
 
     const actions = createElement("div", "review-actions");
+    const discussion = createElement("a", "btn-review", "View discussion");
     const update = createElement("a", "btn-review", "Update");
     const remove = createElement("a", "btn-danger", "Delete");
 
+    discussion.href = `${productUrl(review.productId)}#review-${encodeURIComponent(review.id)}`;
     update.href = `/review/update/?reviewId=${encodeURIComponent(review.id)}`;
     remove.href = `/review/delete/?reviewId=${encodeURIComponent(review.id)}`;
-    actions.append(update, remove);
+    actions.append(discussion, update, remove);
 
     card.append(
       header,

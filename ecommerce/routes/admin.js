@@ -4,7 +4,7 @@ const adminController = require("../controllers/adminController");
 const { verifyToken, verifyAdmin } = require("../middleware/auth");
 
 router.get(
-  "/dashboard/salesOrderSummary",
+  "/sales-order-summary",
   verifyToken,
   verifyAdmin,
   adminController.getSaleOrderSummary

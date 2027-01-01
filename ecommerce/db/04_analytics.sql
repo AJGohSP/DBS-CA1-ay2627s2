@@ -159,11 +159,15 @@ BEGIN
     empty_order_summary AS (
         -- Empty order headers cannot match a product category.
         SELECT COUNT(*) AS empty_order_count
-        FROM filtered_orders AS h
-        WHERE NOT EXISTS (
-            SELECT 1 FROM public.sale_order_item AS soi
-            WHERE soi.sale_order_id = h.order_id
-        )
+        FROM (
+            SELECT h.order_id
+            FROM filtered_orders AS h
+
+            EXCEPT
+
+            SELECT soi.sale_order_id
+            FROM public.sale_order_item AS soi
+        ) AS empty_orders
     ),
     filtered_items AS (
         -- One row per matching order item, not one row per order.
